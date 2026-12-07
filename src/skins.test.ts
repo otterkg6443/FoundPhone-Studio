@@ -4,8 +4,17 @@ import { catalogSkins } from "./skins/catalog";
 import { makeItem, validateWork } from "./schema";
 import { createWork } from "./demo";
 import { getFields } from "./fields";
-import { recordFor } from "./skins/CalibratedSystemApps";
+import { healthTypes, recordFor } from "./skins/CalibratedSystemApps";
 describe("independent app coverage and authored attributes", () => {
+  it("removes period tracking from the Health app", () => {
+    expect(healthTypes.map((type) => type.id)).toEqual([
+      "activity",
+      "sleep",
+      "steps",
+    ]);
+    expect(recordFor([], "cycle")).toBeUndefined();
+  });
+
   it("handles an empty or unknown Health category without crashing", () => {
     expect(recordFor([], "")).toBeUndefined();
     expect(recordFor([], "unknown")).toBeUndefined();
