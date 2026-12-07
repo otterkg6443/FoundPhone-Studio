@@ -36,11 +36,13 @@ import "./ios/status-bar.css";
 import { WeChatSkin, WhatsAppSkin } from "./AppSkins";
 import { RichText } from "./RichText";
 import {
+  Component,
   useEffect,
   useState,
   useRef,
   Suspense,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import { AnimatePresence } from "motion/react";
 import {
@@ -67,6 +69,32 @@ import {
 } from "./schema";
 import { dispatch, choose, visible, advance } from "./engine";
 import { db } from "./persistence";
+class SkinRenderBoundary extends Component<
+  { appName: string; onBack: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error(`[${this.props.appName}] screen render failed`, error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="catalog-empty">
+          {this.props.appName}暂时无法显示
+          <button onClick={this.props.onBack}>返回手机</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 export function AppIcon({
   id,
   name,
@@ -2119,7 +2147,8 @@ function AppContent({
     return (
       <>
         <div className="catalog-slot" hidden={!!detail}>
-          <Suspense fallback={<div className="catalog-loading">正在打开…</div>}>
+          <SkinRenderBoundary key={app.id} appName={name} onBack={onBack}>
+            <Suspense fallback={<div className="catalog-loading">正在打开…</div>}>
             <Skin
               appId={app.id}
               owner={work.phone.owner}
@@ -2138,7 +2167,8 @@ function AppContent({
               onSendChat={app.id === "wechat" || app.id === "kakao" ? onSendChat : undefined}
               onNavigateToForum={onNavigateToForum}
             />
-          </Suspense>
+            </Suspense>
+          </SkinRenderBoundary>
         </div>
         {detail &&
           (app.id === "forum" &&
