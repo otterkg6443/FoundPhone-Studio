@@ -34,8 +34,7 @@ import { useSkinState } from "../skinState";
 import type { Item } from "../schema";
 import { meta, type Props } from "./shared";
 import "../ios/native-apps.css";
-const healthTypes = [
-  { id: "cycle", title: "经期追踪", icon: Activity, color: "#7361ff" },
+export const healthTypes = [
   { id: "activity", title: "健身记录", icon: Flame, color: "#ff5900" },
   { id: "sleep", title: "睡眠评分", icon: Bed, color: "#7361ff" },
   { id: "steps", title: "步数", icon: Footprints, color: "#ff5900" },
@@ -54,7 +53,6 @@ function seriesFor(item: Item | undefined) {
 }
 export function recordFor(items: Item[], key: string) {
   const map: Record<string, string[]> = {
-    cycle: ["经期", "月经"],
     activity: ["活动", "健身"],
     sleep: ["睡眠"],
     steps: ["步数"],
@@ -70,10 +68,11 @@ export function HealthSkin(p: Props) {
     [pins, setPins] = useSkinState<string[]>(
       p,
       "pins",
-      p.items.some((i) => recordFor([i], "cycle"))
-        ? ["cycle", "activity", "sleep", "steps"]
-        : ["activity", "sleep", "steps"],
+      ["activity", "sleep", "steps"],
     );
+  // Older saves may still contain the removed "cycle" pin. Ignore it in
+  // the UI and discard it the next time the player edits pinned categories.
+  const visiblePins = pins.filter((id) => healthTypes.some((t) => t.id === id));
   const [editing, setEditing] = useState(false),
     [detail, setDetail] = useState(""),
     [profile, setProfile] = useState(false);
@@ -191,7 +190,7 @@ export function HealthSkin(p: Props) {
                   <label key={t.id}>
                     <input
                       type="checkbox"
-                      checked={pins.includes(t.id)}
+                      checked={visiblePins.includes(t.id)}
                       onChange={() =>
                         setPins(
                           pins.includes(t.id)
@@ -206,7 +205,7 @@ export function HealthSkin(p: Props) {
               </div>
             )}
             <div className="health-cards">
-              {pins.map((id) => {
+              {visiblePins.map((id) => {
                 const t = healthTypes.find((t) => t.id === id);
                 if (!t) return null;
                 const i = recordFor(p.items, id);
@@ -318,7 +317,12 @@ export function HealthSkin(p: Props) {
               </button>
             ))}
             {p.items
-              .filter((i) => !healthTypes.some((t) => recordFor([i], t.id)))
+              .filter(
+                (i) =>
+                  !["经期", "月经"].some((word) =>
+                    meta(i, "metric", i.title).includes(word),
+                  ) && !healthTypes.some((t) => recordFor([i], t.id)),
+              )
               .map((i) => (
                 <button
                   className="health-browse-row"
