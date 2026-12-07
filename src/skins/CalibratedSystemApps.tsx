@@ -52,7 +52,7 @@ function seriesFor(item: Item | undefined) {
     return [];
   }
 }
-function recordFor(items: Item[], key: string) {
+export function recordFor(items: Item[], key: string) {
   const map: Record<string, string[]> = {
     cycle: ["经期", "月经"],
     activity: ["活动", "健身"],
