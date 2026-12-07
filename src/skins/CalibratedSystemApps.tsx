@@ -59,8 +59,10 @@ function recordFor(items: Item[], key: string) {
     sleep: ["睡眠"],
     steps: ["步数"],
   };
+  const keywords = map[key];
+  if (!keywords) return undefined;
   return items.find((i) =>
-    map[key].some((s) => meta(i, "metric", i.title).includes(s)),
+    keywords.some((s) => meta(i, "metric", i.title).includes(s)),
   );
 }
 export function HealthSkin(p: Props) {
