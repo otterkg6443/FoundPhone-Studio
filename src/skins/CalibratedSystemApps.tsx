@@ -193,9 +193,9 @@ export function HealthSkin(p: Props) {
                       checked={visiblePins.includes(t.id)}
                       onChange={() =>
                         setPins(
-                          pins.includes(t.id)
-                            ? pins.filter((x) => x !== t.id)
-                            : [...pins, t.id],
+                          visiblePins.includes(t.id)
+                            ? visiblePins.filter((x) => x !== t.id)
+                            : [...visiblePins, t.id],
                         )
                       }
                     />
