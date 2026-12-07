@@ -4,7 +4,20 @@ import { catalogSkins } from "./skins/catalog";
 import { makeItem, validateWork } from "./schema";
 import { createWork } from "./demo";
 import { getFields } from "./fields";
+import { recordFor } from "./skins/CalibratedSystemApps";
 describe("independent app coverage and authored attributes", () => {
+  it("handles an empty or unknown Health category without crashing", () => {
+    expect(recordFor([], "")).toBeUndefined();
+    expect(recordFor([], "unknown")).toBeUndefined();
+    expect(recordFor([], "activity")).toBeUndefined();
+    expect(
+      recordFor(
+        [makeItem({ title: "今日步数", meta: { metric: "步数" } })],
+        "steps",
+      )?.title,
+    ).toBe("今日步数");
+  });
+
   it("routes all 47 built-in app identities through dedicated screens", () => {
     const previous = [
       "wechat",
